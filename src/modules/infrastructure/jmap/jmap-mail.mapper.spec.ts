@@ -811,14 +811,21 @@ describe('Mapper for JMAP', () => {
       expect(result.hasAttachment).toBe(false);
     });
 
-    test('when unread is true, then sets notKeyword to $seen', () => {
+    test('when searching only unread emails, then read emails and drafts are left out', () => {
       const result = mapSearchFilterToJmap({ text: 'hello', unread: true });
-      expect(result.notKeyword).toBe('$seen');
+      expect(result).toEqual({
+        operator: 'AND',
+        conditions: [
+          { text: 'hello*', notKeyword: '$seen' },
+          { notKeyword: '$draft' },
+        ],
+      });
     });
 
     test('when unread is undefined, then neither hasKeyword nor notKeyword is set', () => {
       const result = mapSearchFilterToJmap({ text: 'hello' });
       expect(result.notKeyword).toBeUndefined();
+      expect(result).not.toHaveProperty('operator');
     });
 
     test('when no optional fields are provided, then only text is set', () => {
