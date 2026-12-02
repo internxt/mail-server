@@ -232,7 +232,7 @@ export function mapDraftDtoToJmapCreate(
   const email: JmapEmailCreate = {
     mailboxIds: { [mailboxId]: true },
     from: [from],
-    keywords: { $draft: true },
+    keywords: { $draft: true, $seen: true },
   };
 
   if (dto.to) email.to = dto.to;
