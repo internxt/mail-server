@@ -61,9 +61,14 @@ describe('JwtStrategy', () => {
 
     it.each([
       ['has another type', { type: 'other' }],
+      ['has an empty type', { type: '' }],
       ['has no id', { jti: undefined }],
       ['has no subject', { sub: undefined }],
       ['has no user', { payload: undefined }],
+      [
+        'has a text instead of a user',
+        { payload: 'text' as unknown as JwtTokenPayload['payload'] },
+      ],
       [
         'was issued for a specific action',
         { payload: { ...newUserPayload(), action: 'any-action' } },

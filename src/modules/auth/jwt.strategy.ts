@@ -29,9 +29,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   private isSessionToken({ type, jti, sub, payload }: JwtTokenPayload) {
     const hasSessionClaims = !!jti && !!sub && !!payload?.uuid;
-    const hasAction = !!payload && 'action' in payload;
+    const hasAction = !!payload?.action;
     // Sessions issued before the type claim existed do not have it
-    const isAnotherTokenType = !!type && type !== SESSION_TOKEN_TYPE;
+    const isAnotherTokenType =
+      type !== undefined && type !== SESSION_TOKEN_TYPE;
 
     return hasSessionClaims && !hasAction && !isAnotherTokenType;
   }

@@ -15,6 +15,7 @@ export interface JwtTokenPayload {
       user: string;
     };
     workspaces: { owners: string[] };
+    action?: string;
   };
   iat: number;
   exp: number;
