@@ -131,14 +131,23 @@ export function mapSearchFilterToJmap(
   filter: SearchEmailFilter,
 ): Record<string, unknown> {
   const { unread, text, from, to, after, before, hasAttachment } = filter;
-  return {
+  const conditions = {
     ...(text && { text: `${text.trim()}*` }),
     ...(from?.length && { from: from.join(' ') }),
     ...(to?.length && { to: to.join(' ') }),
     ...(after && { after }),
     ...(before && { before }),
     ...(hasAttachment !== undefined && { hasAttachment }),
-    ...(unread === true && { notKeyword: '$seen' }),
+  };
+  if (unread !== true) {
+    return conditions;
+  }
+  return {
+    operator: 'AND',
+    conditions: [
+      { ...conditions, notKeyword: '$seen' },
+      { notKeyword: '$draft' },
+    ],
   };
 }
 
@@ -232,7 +241,7 @@ export function mapDraftDtoToJmapCreate(
   const email: JmapEmailCreate = {
     mailboxIds: { [mailboxId]: true },
     from: [from],
-    keywords: { $draft: true },
+    keywords: { $draft: true, $seen: true },
   };
 
   if (dto.to) email.to = dto.to;

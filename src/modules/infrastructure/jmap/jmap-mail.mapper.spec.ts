@@ -47,9 +47,9 @@ describe('Mapper for JMAP', () => {
     });
 
     test('when role is an unknown value, then returns null', () => {
-      expect(mapJmapRoleToMailboxType('flagged' as MailboxRole)).toBeNull();
-      expect(mapJmapRoleToMailboxType('important' as MailboxRole)).toBeNull();
-      expect(mapJmapRoleToMailboxType('subscribed' as MailboxRole)).toBeNull();
+      expect(mapJmapRoleToMailboxType('flagged')).toBeNull();
+      expect(mapJmapRoleToMailboxType('important')).toBeNull();
+      expect(mapJmapRoleToMailboxType('subscribed')).toBeNull();
     });
   });
 
@@ -674,12 +674,12 @@ describe('Mapper for JMAP', () => {
   });
 
   describe('mapDraftDtoToJmapCreate', () => {
-    test('when given a draft DTO, then sets $draft keyword', () => {
+    test('when given a draft DTO, then marks it as a draft and as already read', () => {
       const dto = newDraftEmailDto();
 
       const result = mapDraftDtoToJmapCreate(dto, 'mid', newEmailAddress());
 
-      expect(result.keywords).toEqual({ $draft: true });
+      expect(result.keywords).toEqual({ $draft: true, $seen: true });
     });
 
     test('when given a draft DTO and mailbox ID, then sets mailboxIds', () => {
@@ -703,7 +703,7 @@ describe('Mapper for JMAP', () => {
       expect(result.textBody).toBeUndefined();
       expect(result.htmlBody).toBeUndefined();
       expect(result.mailboxIds).toEqual({ mid: true });
-      expect(result.keywords).toEqual({ $draft: true });
+      expect(result.keywords).toEqual({ $draft: true, $seen: true });
     });
 
     test('when draft DTO has optional fields set, then include them', () => {
@@ -811,14 +811,21 @@ describe('Mapper for JMAP', () => {
       expect(result.hasAttachment).toBe(false);
     });
 
-    test('when unread is true, then sets notKeyword to $seen', () => {
+    test('when searching only unread emails, then read emails and drafts are left out', () => {
       const result = mapSearchFilterToJmap({ text: 'hello', unread: true });
-      expect(result.notKeyword).toBe('$seen');
+      expect(result).toEqual({
+        operator: 'AND',
+        conditions: [
+          { text: 'hello*', notKeyword: '$seen' },
+          { notKeyword: '$draft' },
+        ],
+      });
     });
 
     test('when unread is undefined, then neither hasKeyword nor notKeyword is set', () => {
       const result = mapSearchFilterToJmap({ text: 'hello' });
       expect(result.notKeyword).toBeUndefined();
+      expect(result).not.toHaveProperty('operator');
     });
 
     test('when no optional fields are provided, then only text is set', () => {

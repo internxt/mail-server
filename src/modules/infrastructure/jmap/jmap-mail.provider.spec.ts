@@ -1042,7 +1042,7 @@ describe('JmapMailProvider', () => {
       });
     });
 
-    it('when filtering by mails that has not been read, then the mails are filtered by checking that are not seen ($seen keyword)', async () => {
+    it('when searching only unread emails, then read emails and drafts are left out of the query', async () => {
       const jmapEmails = [newJmapEmail()];
 
       jmapService.request.mockResolvedValueOnce(
@@ -1061,7 +1061,13 @@ describe('JmapMailProvider', () => {
 
       const lastCall = jmapService.request.mock.calls.at(-1)!;
       const queryArgs = lastCall[1][0]![1];
-      expect(queryArgs['filter']).toMatchObject({ notKeyword: '$seen' });
+      expect(queryArgs['filter']).toEqual({
+        operator: 'AND',
+        conditions: [
+          { text: 'hello*', notKeyword: '$seen' },
+          { notKeyword: '$draft' },
+        ],
+      });
       expect(queryArgs['filter']).not.toHaveProperty('unread');
     });
 
