@@ -1,4 +1,9 @@
+export const SESSION_TOKEN_TYPE = 'session';
+
 export interface JwtTokenPayload {
+  type?: string;
+  jti?: string;
+  sub?: string;
   payload: {
     uuid: string;
     email: string;
@@ -10,6 +15,7 @@ export interface JwtTokenPayload {
       user: string;
     };
     workspaces: { owners: string[] };
+    action?: string;
   };
   iat: number;
   exp: number;
